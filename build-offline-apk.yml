@@ -1,0 +1,31 @@
+name: Build Offline Paragon PPS APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Prepare offline assets folder
+        run: |
+          mkdir -p app/src/main/assets
+          if [ -f index.html ]; then cp index.html app/src/main/assets/index.html; fi
+          ls -la app/src/main/assets
